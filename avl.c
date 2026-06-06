@@ -3,26 +3,31 @@
 #include <string.h>
 #include "avl.h"
 
-int obter_altura(No* no) {
+int obter_altura(NoAVL* no) {
 	return (no == NULL) ? -1 : no->altura;
 }
 
-int calcular_fator_de_balanceamento(No* no) {
+int calcular_fator_de_balanceamento(NoAVL* no) {
 	return (no == NULL) ? 0 : obter_altura(no->esquerdo) - obter_altura(no->direito);
 }
 
-No* criar_no(const char* palavra) {
-	No* no = (No*)malloc(sizeof(No));
-	strcpy(no->palavra, palavra);
-	no->esquerdo = no->direito = NULL;
-	no->altura = 0;
+NoAVL* criar_no_avl(const char* palavra, int li, int ci, int lf, int cf) {
+	NoAVL* no = (NoAVL*)malloc(sizeof(NoAVL));
+	if (no) {
+		strcpy(no->palavra, palavra);
+		no->linha_inicial = li;
+		no->coluna_inicial = ci;
+		no->linha_final = lf;
+		no->coluna_final = cf;
+		no->esquerdo = no->direito = NULL;
+		no->altura = 0;
+	}
 	return no;
 }
 
-
-No* rotacao_direita(No* y) {
-	No* x = y->esquerdo;
-	No* z = x->direito;
+NoAVL* rotacao_direita(NoAVL* y) {
+	NoAVL* x = y->esquerdo;
+	NoAVL* z = x->direito;
 
 	x->direito = y;
 	y->esquerdo = z;
@@ -35,9 +40,9 @@ No* rotacao_direita(No* y) {
 	return x;
 }
 
-No* rotacao_esquerda(No* x) {
-	No* y = x->direito;
-	No* z = y->esquerdo;
+NoAVL* rotacao_esquerda(NoAVL* x) {
+	NoAVL* y = x->direito;
+	NoAVL* z = y->esquerdo;
 
 	y->esquerdo = x;
 	x->direito = z;
@@ -51,23 +56,28 @@ No* rotacao_esquerda(No* x) {
 }
 
 
-No* inserir_no(No* no, const char* palavra) {
+NoAVL* inserir_no(NoAVL* no, const char* palavra, int li, int ci, int lf, int cf) {
 	if (no == NULL)
-		return criar_no(palavra);
+		return criar_no_avl(palavra, li, ci, lf, cf);
 
 	int cmp = strcmp(palavra, no->palavra);
 
 	if (cmp < 0)
-		no->esquerdo = inserir_no(no->esquerdo, palavra);
+		no->esquerdo = inserir_no(no->esquerdo, palavra, li, ci, lf, cf);
 	else if (cmp > 0)
-		no->direito = inserir_no(no->direito, palavra);
+		no->direito = inserir_no(no->direito, palavra, li, ci, lf, cf);
 	else
 		return no; // palavra já existe
 
-	no->altura = 1 + (obter_altura(no->esquerdo) > obter_altura(no->direito)
-		? obter_altura(no->esquerdo) : obter_altura(no->direito));
+	// Atualizar altura do nó atual
+	int alt_esq = obter_altura(no->esquerdo);
+	int alt_dir = obter_altura(no->direito);
+	no->altura = 1 + (alt_esq > alt_dir ? alt_esq : alt_dir);
 
+	// Calcular Fator de Balanceamento
 	int balanceamento = calcular_fator_de_balanceamento(no);
+
+	// Casos de Rebalanceamento
 
 	// Caso 1: Esquerda-Esquerda
 	if (balanceamento > 1 && strcmp(palavra, no->esquerdo->palavra) < 0)
@@ -92,16 +102,15 @@ No* inserir_no(No* no, const char* palavra) {
 	return no;
 }
 
-
-No* menor_valorNo(No* no) {
-	No* atual = no;
+NoAVL* menor_valorNo(NoAVL* no) {
+	NoAVL* atual = no;
 	while (atual->esquerdo != NULL)
 		atual = atual->esquerdo;
 	return atual;
 }
 
 
-No* remover_no(No* raiz, const char* palavra) {
+NoAVL* remover_no(NoAVL* raiz, const char* palavra) {
 	if (raiz == NULL)
 		return raiz;
 
@@ -114,7 +123,7 @@ No* remover_no(No* raiz, const char* palavra) {
 	else {
 		// Um filho ou nenhum
 		if ((raiz->esquerdo == NULL) || (raiz->direito == NULL)) {
-			No* temp = raiz->esquerdo ? raiz->esquerdo : raiz->direito;
+			NoAVL* temp = raiz->esquerdo ? raiz->esquerdo : raiz->direito;
 
 			if (temp == NULL) {
 				temp = raiz;
@@ -125,7 +134,7 @@ No* remover_no(No* raiz, const char* palavra) {
 
 			free(temp);
 		} else {
-			No* temp = menor_valorNo(raiz->direito);
+			NoAVL* temp = menor_valorNo(raiz->direito);
 			strcpy(raiz->palavra, temp->palavra);
 			raiz->direito = remover_no(raiz->direito, temp->palavra);
 		}
@@ -160,10 +169,13 @@ No* remover_no(No* raiz, const char* palavra) {
 }
 
 
-void imprimir_em_ordem(No* raiz) {
+void imprimir_em_ordem(NoAVL* raiz) {
 	if (raiz != NULL) {
 		imprimir_em_ordem(raiz->esquerdo);
-		printf("%s ", raiz->palavra);
+		// Imprime a palavra e as coordenadas
+		printf("%s (%d,%d) a (%d,%d)\n", raiz->palavra,
+			raiz->linha_inicial + 1, raiz->coluna_inicial + 1,
+			raiz->linha_final + 1, raiz->coluna_final + 1);
 		imprimir_em_ordem(raiz->direito);
 	}
 }

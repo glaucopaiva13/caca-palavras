@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "jogo.h"
-#include "trie.h"
-#include "avl.h"
+#include "../include/jogo.h"
+#include "../include/trie.h"
+#include "../include/avl.h"
 
 #define ARQUIVO_PALAVRAS "palavras.txt"
 #define ARQUIVO_TABULEIRO "tabuleiro.txt"

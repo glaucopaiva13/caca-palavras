@@ -21,14 +21,17 @@ automaticamente pelo programa, em todas as direções possíveis.
 ## Estrutura do Projeto
 
     caça-palavras/
-    |-- avl.c             
-    |-- avl.h
-    |-- trie.c        
-    |-- trie.h
-    |-- jogo.c        
-    |-- main.c        
-    |-- palavras.txt  
-    |-- tabuleiro.txt 
+    |-- include/
+    |   |-- avl.h
+    |   |-- jogo.h
+    |   |-- trie.h
+    |-- src/
+    |   |-- avl.c
+    |   |-- jogo.c
+    |   |-- main.c
+    |   |-- trie.c
+    |-- palavras.txt
+    |-- tabuleiro.txt
     |-- Makefile
     |-- README.md
 

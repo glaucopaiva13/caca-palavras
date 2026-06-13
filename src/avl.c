@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "avl.h"
+#include "../include/avl.h"
 
 int obter_altura(NoAVL* no) {
 	return (no == NULL) ? -1 : no->altura;

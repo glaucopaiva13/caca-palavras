@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
-#include "trie.h"
+#include "../include/trie.h"
 
 No *criar_no_trie()
 {

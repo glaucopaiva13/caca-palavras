@@ -3,9 +3,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include "jogo.h"
-#include "trie.h"
-#include "avl.h"
+#include "../include/jogo.h"
+#include "../include/trie.h"
+#include "../include/avl.h"
 
 // Estrategia para definir o Deslocamentos para as 8 direções
 static const int dr[] = {0, 0, 1, -1, 1, -1, 1, -1};

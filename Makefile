@@ -1,26 +1,21 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c99
+CFLAGS = -Wall -Wextra -std=c99 -Iinclude
 TARGET = caca-palavras
+SRCS = src/main.c src/jogo.c src/avl.c src/trie.c
+OBJS = $(SRCS:.c=.o)
 
-OBJ = main.o jogo.o avl.o trie.o
+all: $(TARGET)
 
-$(TARGET): $(OBJ)
-	$(CC) $(OBJ) -o $(TARGET)
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) -o $(TARGET)
 
-main.o: main.c jogo.h avl.h trie.h
-	$(CC) $(CFLAGS) -c main.c
+src/%.o: src/%.c include/*.h
+	$(CC) $(CFLAGS) -c $< -o $@
 
-jogo.o: jogo.c jogo.h avl.h trie.h
-	$(CC) $(CFLAGS) -c jogo.c
-
-avl.o: avl.c avl.h
-	$(CC) $(CFLAGS) -c avl.c
-
-trie.o: trie.c trie.h
-	$(CC) $(CFLAGS) -c trie.c
-
-run: caca-palavras
-	./caca-palavras
+run: $(TARGET)
+	./$(TARGET)
 
 clean:
-	rm -f $(TARGET) $(OBJ)
+	rm -f $(TARGET) $(OBJS)
+
+.PHONY: all run clean
